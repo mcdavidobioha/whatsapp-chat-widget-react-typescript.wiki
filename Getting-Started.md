@@ -78,8 +78,20 @@ A few quick changes. Everything is documented in the [Props Reference](Props-Ref
 <WhatsAppChat phoneNumber="+12025550123" fields={{ name: false, subject: false }} />
 ```
 
+## Not using React?
+
+Use the [Script-Tag Build](Script-Tag-Build): one `<script>` tag, no build step. It works on WordPress, Webflow, Shopify, Squarespace and plain HTML.
+
+## Going further
+
+- Let visitors pick a person or department: [Agents and Business Hours](Agents-and-Business-Hours).
+- Know where leads came from: [Page Context and Attribution](Page-Context-and-Attribution).
+- Chat inside the widget: [Live Chat](Live-Chat). Add AI: [Bring Your Own AI](Bring-Your-Own-AI). Save every lead: [Lead Webhooks](Lead-Webhooks).
+
 ## Upgrading
 
 Release notes are in the [CHANGELOG](https://github.com/mcdavidobioha/whatsapp-chat-widget-react-typescript/blob/main/CHANGELOG.md). Versions before 1.0 may add options in minor releases; existing props keep working, and deprecated ones (such as `iconOnly`) are called out there.
+
+Upgrading to 0.8 changes nothing unless you use the new props: live chat, AI, lead webhooks and the hook are all opt-in, and the form looks and behaves as before.
 
 If you imported `whatsapp-chat-widget-react/styles.css` in an older version, you can remove that import. Keeping it is harmless.

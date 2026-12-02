@@ -21,6 +21,16 @@
 - You set `allowOfflineMessages: false` and the business is currently closed.
 - With `agents`, check the **selected agent's** number.
 
+## Problems with the newer features
+
+| Symptom | Page |
+| --- | --- |
+| Live chat messages say "Not sent", or replies never arrive | [Live Chat](Live-Chat#troubleshooting) |
+| "Polish with AI" is missing, routing does nothing, instant replies are wrong | [Bring Your Own AI](Bring-Your-Own-AI#troubleshooting) |
+| The lead webhook does not arrive | [Lead Webhooks](Lead-Webhooks#troubleshooting) |
+| `useWhatsAppWidget() must be used inside <WhatsAppWidgetProvider>` | [Widget Hook and Provider](Widget-Hook-and-Provider#troubleshooting) |
+| Script tag shows nothing, or `WhatsAppChatWidget is not defined` | [Script-Tag Build](Script-Tag-Build#troubleshooting) |
+
 ## WhatsApp did not open
 
 - The widget opens `https://wa.me/...` in a new tab from the submit handler. A strict popup blocker or an in-app browser (some social apps) can block it. Visitors can allow popups for your site.
@@ -57,13 +67,19 @@ No. The widget only prepares a draft. The visitor presses send in WhatsApp.
 Use one. Several instances would stack in the same corner. For several people or departments, use `agents`.
 
 **Does it work without React?**
-Not yet. See the separate [jQuery WhatsApp Chat](https://github.com/mcdavidobioha/whatsapp-chat-jquery) project if you need a non-React version.
+Yes. Use the [Script-Tag Build](Script-Tag-Build) on WordPress, Webflow, Shopify and plain HTML.
 
 **Is it free?**
 Yes, MIT licensed.
 
 **How big is it?**
-About 7 kB gzipped including its styles, with no runtime dependencies. The size is checked in CI.
+About 11 kB gzipped with every feature and its styles, and no runtime dependencies. The optional helpers are separate imports that cost nothing unless used: `createWebhookTransport` about 0.7 kB, `createOpenAICompatibleAI` about 1.2 kB, the provider and hook about 0.4 kB. Sizes are checked in CI.
+
+**Do I need a backend?**
+Not for the default form: it opens WhatsApp with a draft. [Live chat](Live-Chat), [AI](Bring-Your-Own-AI) and [lead webhooks](Lead-Webhooks) need an endpoint that you run.
+
+**Is my AI key safe?**
+The widget never handles a key. Keep it on your server and point the widget at your own route. See [Backend Recipes](Backend-Recipes).
 
 **Where do I report a bug or suggest a feature?**
 [GitHub issues](https://github.com/mcdavidobioha/whatsapp-chat-widget-react-typescript/issues).

@@ -20,6 +20,8 @@ Four props hold visible text, and `labels` holds the rest.
 | Form header and help | `title`, `hint` |
 | Submit button | `submitLabel` |
 | Everything else | `labels`: `name`, `subject`, `message`, `close`, `fillAll`, `invalidNumber`, `online`, `offline`, `offlineMessage`, `chooseAgent` |
+| AI helpers | `labels`: `polish`, `polishing`, `undo`, `polished`, `polishFailed`, `routedTo` (use `{name}` for the agent), `thinking`, `instantReplyTitle`, `solved`, `needHuman`, `resolved`, `handoffReady`, `openWhatsApp` |
+| Live chat | `labels`: `conversation`, `composer`, `send`, `sending`, `sent`, `delivered`, `sendFailed`, `retry`, `continueOnWhatsApp`, `endChat`, `you`, `agent` |
 
 Also translate `greeting`, and the `offlineMessage` inside `businessHours` (it takes priority over `labels.offlineMessage`). Agent names and roles are your own text.
 

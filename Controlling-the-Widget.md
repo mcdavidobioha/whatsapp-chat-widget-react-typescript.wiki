@@ -22,6 +22,8 @@ function Page() {
 - Leave `isOpen` out for **uncontrolled** use, and optionally set `defaultOpen` to start open.
 - `onOpen` and `onClose` still fire in both modes.
 
+Need to open it from a component far from the widget, or open it with the form already filled in? Use [`useWhatsAppWidget()`](Widget-Hook-and-Provider) instead of passing state down.
+
 ## Delay or schedule the launcher
 
 `showAfter` keeps the launcher hidden until a condition is met:
@@ -52,7 +54,9 @@ While `hideOnPaths` is set, the widget renders nothing until it has read the cur
 | `onOpen` | The form opens | nothing |
 | `onClose` | The form closes | nothing |
 | `onOpenChange` | The visitor opens or closes it | `open: boolean` |
-| `onSend` | Just before WhatsApp opens | `details` (`name`, `subject`, `message`, `page?`) and, when agents are used, the selected agent |
+| `onSend` | Just before WhatsApp opens (or when a [live chat](Live-Chat) starts) | `details` (`name`, `subject`, `message`, `page?`) and, when agents are used, the selected agent |
+| `onBeforeHandoff` | After `onSend`, before WhatsApp opens | the [lead payload](Lead-Webhooks); async callbacks are awaited for up to 1.5 s |
+| `onDeflection` | The visitor answers an [AI instant reply](Bring-Your-Own-AI) | `{ reply, resolved, submission }` |
 
 Examples:
 

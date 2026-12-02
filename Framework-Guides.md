@@ -94,6 +94,10 @@ export default function App() {
 
 If your toolchain handles ESM packages and React, it works. Render the component once, high in the tree and outside any element with a CSS `transform`, `filter` or `perspective`, because those make `position: fixed` relative to that element instead of the screen.
 
+## The `adapters` subpath
+
+`createWebhookTransport` and `createOpenAICompatibleAI` live in `whatsapp-chat-widget-react/adapters`. In Next.js, use the transport and AI objects from a client component (the same file as the widget, or one marked `'use client'`), and create them at module level so the same object is used on every render. Keep AI provider keys in an API route, never in client code: see [Backend Recipes](Backend-Recipes). With TypeScript, the `adapters` path needs `moduleResolution` of `node16`, `nodenext` or `bundler` (the defaults in current Next.js and Vite templates).
+
 ## Server rendering and hydration
 
 The initial HTML contains the launcher and, if you set `defaultOpen`, the form. Business-hours status, page context, `showAfter` and `hideOnPaths` are all resolved after mount, so server and client markup match and React reports no hydration mismatch.

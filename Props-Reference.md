@@ -2,7 +2,7 @@
 
 Every prop of `<WhatsAppChat>`. All are optional except where noted. This page is generated from `props.schema.json`, which ships inside the npm package, so it matches the version you install.
 
-Types used below are exported from the package: `WhatsAppAgent`, `BusinessHoursConfig`, `PageContextOptions`, `PageContext`, `MessageDetails`, `WhatsAppChatLabels`, `ShowAfter`.
+Types used below are exported from the package: `WhatsAppAgent`, `BusinessHoursConfig`, `PageContextOptions`, `PageContext`, `MessageDetails`, `WhatsAppChatLabels`, `ShowAfter`, `FormattedSubmission`, `IncomingMessage`, `WhatsAppTransportAdapter`, `WhatsAppAIConfig`, `WidgetDraft`.
 
 ## Basics
 
@@ -47,7 +47,7 @@ Types used below are exported from the package: `WhatsAppAgent`, `BusinessHoursC
 | `submitLabel` | `string` | `"Open in WhatsApp"` | Text on the form's submit button. |
 | `defaultMessage` | `string` | `""` | Pre-fills the message field. |
 | `messageTemplate` | `(details: MessageDetails) => string` | — | Builds the text sent to WhatsApp from the form details. Defaults to "Name:", "Subject:", the message, then the page context. |
-| `labels` | `Partial<WhatsAppChatLabels>` | — | Override built-in text, for translations. Keys: name, subject, message, close, fillAll, invalidNumber, online, offline, offlineMessage, chooseAgent. |
+| `labels` | `Partial<WhatsAppChatLabels>` | — | Override built-in text, for translations. See [Defaults for `labels`](#defaults-for-labels) for every key. |
 
 ## Open state and visibility
 
@@ -59,6 +59,17 @@ Types used below are exported from the package: `WhatsAppAgent`, `BusinessHoursC
 | `showAfter` | `number \| ShowAfter` | `0` | Delay the launcher by milliseconds, or `{ ms, scrollPercent }` to also wait for scrolling. |
 | `hidden` | `boolean` | `false` | Render nothing. |
 | `hideOnPaths` | `string[]` | — | Hide on these pathnames; `*` matches any characters. Follows client-side navigation. |
+
+## Live chat, AI and lead capture (v0.8)
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `transport` | `'handoff' \| WhatsAppTransportAdapter` | `"handoff"` | How a conversation is delivered. `"handoff"` opens WhatsApp. An adapter with `mode: "live"` chats inside the widget. Create the adapter once, outside your component. See [Live Chat](Live-Chat). |
+| `widgetId` | `string` | `"default"` | Stable ID for this widget. Keys the live chat in `sessionStorage` so a reload keeps the conversation. |
+| `ai` | `WhatsAppAIConfig` | — | Bring-your-own-AI hooks: `polishMessage` adds a "Polish with AI" button, and `routeAndTriage` can route to an agent, answer instantly, or refine the message. See [Bring Your Own AI](Bring-Your-Own-AI). |
+| `onDeflection` | `(event: { reply: string; resolved: boolean; submission: FormattedSubmission }) => void` | — | Called when the visitor answers an AI instant reply: `resolved` is true for "That solved it". |
+| `webhookUrl` | `string` | — | POST every submission to this URL as JSON without blocking the handoff (beacon, falling back to keepalive fetch). Failures are ignored. See [Lead Webhooks](Lead-Webhooks). |
+| `onBeforeHandoff` | `(payload: FormattedSubmission) => void \| Promise<void>` | — | Called with the submission before WhatsApp opens. An async callback is awaited for up to 1.5 seconds; errors are ignored. |
 
 ## Events and styles
 
@@ -85,7 +96,23 @@ interface MessageDetails {
 }
 ```
 
-`onSend` runs just before WhatsApp opens. The second argument is the selected agent when you use `agents`; with no agents the callback receives one argument only.
+`onSend` runs just before WhatsApp opens (or when a live chat starts). The second argument is the selected agent when you use `agents`; with no agents the callback receives one argument only.
+
+```ts
+onDeflection?: (event: { reply: string; resolved: boolean; submission: FormattedSubmission }) => void;
+onBeforeHandoff?: (payload: FormattedSubmission) => void | Promise<void>;
+
+interface FormattedSubmission {
+  name: string; subject: string; message: string;
+  selectedAgent?: { id: string; name: string; role?: string };
+  pageContext?: { title?: string; url?: string; referrer?: string };
+  utm: Partial<Record<'utm_source' | 'utm_medium' | 'utm_campaign' | 'utm_term' | 'utm_content', string>>;
+  timestamp: number;
+  sessionId?: string; // live chat only
+}
+```
+
+The shapes of `WhatsAppTransportAdapter`, `IncomingMessage` and `WhatsAppAIConfig` are on the [Live Chat](Live-Chat) and [Bring Your Own AI](Bring-Your-Own-AI) pages.
 
 ## Defaults for `labels`
 
@@ -101,6 +128,35 @@ interface MessageDetails {
   offline: 'Offline',
   offlineMessage: "We're offline right now. Leave a message and we'll reply when we're back.",
   chooseAgent: 'Who would you like to chat with?',
+
+  // AI helpers (v0.8)
+  polish: 'Polish with AI',
+  polishing: 'Polishing…',
+  undo: 'Undo',
+  polished: 'Message polished. Undo is available.',   // announced to screen readers
+  polishFailed: "Couldn't polish with AI. Your text is unchanged.",
+  routedTo: 'Routed to {name}',                        // {name} is replaced with the agent's name
+  thinking: 'Checking…',                               // submit button while routeAndTriage runs
+  instantReplyTitle: 'This might help',
+  solved: 'That solved it',
+  needHuman: 'Still need a human on WhatsApp',
+  resolved: 'Glad that helped!',
+  handoffReady: 'Your message is ready.',              // shown when the browser needs a fresh click
+  openWhatsApp: 'Open WhatsApp',
+
+  // Live chat (v0.8)
+  conversation: 'Conversation',
+  composer: 'Your message',
+  send: 'Send',
+  sending: 'Sending…',
+  sent: 'Sent',
+  delivered: 'Delivered',
+  sendFailed: 'Not sent',
+  retry: 'Retry',
+  continueOnWhatsApp: 'Continue on WhatsApp app',
+  endChat: 'End chat',
+  you: 'You',                                          // speaker names in the WhatsApp transcript
+  agent: 'Agent',
 }
 ```
 
@@ -113,3 +169,17 @@ interface MessageDetails {
 | `isOpenNow(config, now?)` | Check a `BusinessHoursConfig` yourself, for example to show hours elsewhere on your site. |
 | `buildPageContext(option, env?)` | Build the page-context footer without the widget. |
 | `matchesPath(pathname, patterns)` | The matcher behind `hideOnPaths` (`*` wildcard). |
+| `WhatsAppWidgetProvider`, `useWhatsAppWidget()` | Control the widget from anywhere. See [Widget Hook and Provider](Widget-Hook-and-Provider). |
+
+### From `whatsapp-chat-widget-react/adapters`
+
+A separate entry point, so these stay out of your bundle unless imported.
+
+| Export | Use |
+| --- | --- |
+| `createWebhookTransport(options)` | A live-chat adapter for n8n, Make, Zapier or any HTTP endpoint. See [Live Chat](Live-Chat). |
+| `createOpenAICompatibleAI(options)` | Connects `ai` to any `/v1/chat/completions` endpoint. See [Bring Your Own AI](Bring-Your-Own-AI). |
+
+### Script-tag build
+
+`dist/standalone.global.js` exposes `window.WhatsAppChatWidget` with `init`, `open`, `close`, `toggle`, `openWithDraft`, `isOpen`, `destroy` and `createOpenAICompatibleAI`. See [Script-Tag Build](Script-Tag-Build).

@@ -120,3 +120,51 @@ See [Right-to-Left and Translations](Right-to-Left-and-Translations) for the ful
   messageTemplate={({ name, subject, message }) => `[Website enquiry]\nFrom: ${name}\nAbout: ${subject}\n\n${message}`}
 />
 ```
+
+## Save every lead to Slack, Sheets or a CRM
+
+```tsx
+<WhatsAppChat phoneNumber="+12025550123" includePageContext webhookUrl="https://hooks.example.com/whatsapp-lead" />
+```
+
+See [Lead Webhooks](Lead-Webhooks) for the payload and recipes for n8n, Make, Zapier, Slack and HubSpot.
+
+## Open the widget with a pre-filled message
+
+```tsx
+<WhatsAppWidgetProvider>
+  <WhatsAppChat agents={agents} />
+  <PlanButton plan="Pro" />   {/* calls useWhatsAppWidget().openWithDraft({ subject: 'Pro plan', ... }) */}
+</WhatsAppWidgetProvider>
+```
+
+See [Widget Hook and Provider](Widget-Hook-and-Provider).
+
+## Polish messages and route to the right agent with AI
+
+```tsx
+const ai = createOpenAICompatibleAI({ endpoint: '/api/whatsapp-ai', model: 'gpt-4.1-mini', enableRouting: true });
+
+<WhatsAppChat agents={agents} ai={ai} />
+```
+
+See [Bring Your Own AI](Bring-Your-Own-AI) and [Backend Recipes](Backend-Recipes).
+
+## Live chat through n8n
+
+```tsx
+const transport = createWebhookTransport({ sendUrl: '/n8n/chat-send', pollUrl: '/n8n/chat-replies' });
+
+<WhatsAppChat phoneNumber="+12025550123" transport={transport} widgetId="support" />
+```
+
+See [Live Chat](Live-Chat).
+
+## WordPress, Webflow or Shopify
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/whatsapp-chat-widget-react@0.8.0/dist/standalone.global.js"
+  data-phone="+12025550123" data-theme="brand" defer></script>
+```
+
+See [Script-Tag Build](Script-Tag-Build).
